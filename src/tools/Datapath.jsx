@@ -63,12 +63,14 @@ export default function Datapath({ active, incoming }) {
     : presetOf(s.loadedSrc) ? { p: presetOf(s.loadedSrc) } : { code: b64encode(s.loadedSrc) });
   useIncoming(incoming, p => {
     stepper.stop();
-    if (p.get('i') && DEMOS[p.get('i')]) setS(o => demo(o, p.get('i')));
-    else if (p.get('p') && PROGRAMS[p.get('p')]) setS(o => program(o, p.get('p')));
-    else if (p.get('code')) {
-      let src = '';
-      try { src = b64decode(p.get('code')); } catch { /* fall back to an empty program */ }
-      setS(o => program({ ...o, src }, null));
+    const i = p.get('i'), pr = p.get('p'), code = p.get('code');
+    if (i && Object.hasOwn(DEMOS, i)) setS(o => demo(o, i));
+    else if (pr && Object.hasOwn(PROGRAMS, pr)) setS(o => program(o, pr));
+    else if (code) {
+      let src = null;
+      try { src = b64decode(code); } catch { /* reported below */ }
+      if (src === null) setS(o => ({ ...program({ ...o, src: '' }, null), asmErr: "This link's program couldn't be read. Check that the whole link was copied." }));
+      else setS(o => program({ ...o, src }, null));
     }
   });
 

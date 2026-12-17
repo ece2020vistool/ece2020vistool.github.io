@@ -18,8 +18,15 @@ export function hashFor(route, params = {}) {
 /** Rewrite the current history entry so the address bar is always a shareable link. */
 export function writeHash(route, params) {
   const next = hashFor(route, params);
-  if (location.hash !== next) history.replaceState(history.state, '', next);
+  // The entry remembers that a tool wrote it, so returning to it with Back doesn't re-open it as a link.
+  if (location.hash !== next || history.state?.vistool !== next) history.replaceState({ ...history.state, vistool: next }, '', next);
 }
+
+/**
+ * True when the current history entry holds an address a tool wrote itself (for example after Back).
+ * That address describes state the tool already has, so it must not be re-applied.
+ */
+export const wroteHash = hash => history.state?.vistool === hash;
 
 // URL-safe base64 for program text.
 export function b64encode(s) {

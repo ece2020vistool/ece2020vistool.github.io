@@ -211,11 +211,12 @@ export default function Fsm({ active, incoming }) {
   try { seq = parseSeq(F, fs.seq); } catch (e) { seqErr = e.message; }
   const L = seq.length;
 
-  useUrlSync(active, 'fsm', { m: fs.key, seq: F.ins.length ? fs.seq.trim() : undefined });
+  useUrlSync(active, 'fsm', { m: fs.key, seq: F.ins.length ? fs.seq.trim() || '-' : undefined });
   useIncoming(incoming, p => {
-    const key = MACHINES[p.get('m')] ? p.get('m') : 'moore101';
+    const key = Object.hasOwn(MACHINES, p.get('m') ?? '') ? p.get('m') : 'moore101';
     stepper.stop();
-    setFs({ ...fresh(key), seq: p.has('seq') ? p.get('seq') : MACHINES[key].seq });
+    const seq = p.get('seq');
+    setFs({ ...fresh(key), seq: seq === null ? MACHINES[key].seq : seq === '-' ? '' : seq });
   });
 
   const o = output(F, fs.s, fs.in), ns = F.nx(fs.s, fs.in), st = F.st[fs.s];

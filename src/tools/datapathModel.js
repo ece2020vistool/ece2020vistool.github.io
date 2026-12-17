@@ -38,8 +38,10 @@ export const exec = s => (s.A ? execute(s.A, s.st) : null);
 export const done = s => isDone(exec(s), s.st);
 
 export const ops = {
-  next(s) {
-    if (s.stage === -1) return { ...s, stage: 0 };
+  next(s, play) {
+    // -1 means "about to show Fetch" (set when Play starts from the whole-cycle view).
+    // If playback was paused before that tick, a manual step treats it as Fetch.
+    if (s.stage === -1) { if (play) return { ...s, stage: 0 }; s = { ...s, stage: 0 }; }
     const x = exec(s);
     if (!x) return null;
     if (s.stage === 5) return { ...s, stage: 0 };

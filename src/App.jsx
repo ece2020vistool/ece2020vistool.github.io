@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { readHash } from './lib/share.js';
+import { readHash, wroteHash } from './lib/share.js';
 import Home from './Home.jsx';
+import Guard from './components/Guard.jsx';
 import KMap from './tools/KMap.jsx';
 import Numbers from './tools/Numbers.jsx';
 import Fsm from './tools/Fsm.jsx';
@@ -17,7 +18,8 @@ export default function App() {
     const onHash = () => setNav(p => {
       const h = readHash();
       if (h.route !== p.route) scrollTo(0, 0);
-      return { route: h.route, incoming: h.params ? { ...h, n: p.incoming.n + 1 } : p.incoming };
+      const fresh = h.params && !wroteHash(location.hash);
+      return { route: h.route, incoming: fresh ? { ...h, n: p.incoming.n + 1 } : p.incoming };
     });
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
@@ -36,11 +38,11 @@ export default function App() {
     </nav>
     <main>
       <Home active={route === 'home'} />
-      <KMap active={route === 'kmap'} incoming={inc('kmap')} />
-      <Numbers active={route === 'numbers'} incoming={inc('numbers')} />
-      <Fsm active={route === 'fsm'} incoming={inc('fsm')} />
-      <Datapath active={route === 'datapath'} incoming={inc('datapath')} />
-      <Practice active={route === 'practice'} incoming={inc('practice')} />
+      <Guard route="kmap" active={route === 'kmap'}><KMap active={route === 'kmap'} incoming={inc('kmap')} /></Guard>
+      <Guard route="numbers" active={route === 'numbers'}><Numbers active={route === 'numbers'} incoming={inc('numbers')} /></Guard>
+      <Guard route="fsm" active={route === 'fsm'}><Fsm active={route === 'fsm'} incoming={inc('fsm')} /></Guard>
+      <Guard route="datapath" active={route === 'datapath'}><Datapath active={route === 'datapath'} incoming={inc('datapath')} /></Guard>
+      <Guard route="practice" active={route === 'practice'}><Practice active={route === 'practice'} incoming={inc('practice')} /></Guard>
     </main>
     <footer>Made by <b>Shashank Ramireddy</b> as a study aid for ECE 2020; not an official Georgia Tech resource. Datapath, control tables and the traffic-light FSM follow Harris &amp; Harris, <i>Digital Design and Computer Architecture, RISC-V Edition</i>. Keys: ← and → step on any tool page. <a href="https://github.com/ece2020vistool/ece2020vistool.github.io">Source on GitHub</a>.</footer>
   </>;

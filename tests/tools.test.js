@@ -99,7 +99,8 @@ describe('RISC-V datapath', () => {
     expect(ops.next(s)).toBeNull(); // single instruction ends at write back
     s = ops.beforePlay(s);
     expect(s.stage).toBe(-1);
-    expect(ops.next(s).stage).toBe(0);
+    expect(ops.next(s, true).stage).toBe(0); // the first Play tick shows Fetch
+    expect(ops.next(s).stage).toBe(1); // paused before that tick: Fetch is already on screen, so Next goes to Decode
     let p = program(s, 'mul');
     expect(p.stage).toBe(5);
     p = ops.last(p); p = ops.last(p);

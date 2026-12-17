@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { minimize, covers, cubeKey, literals, GROUP_COLORS as GC } from '../lib/logic.js';
 import { Bar, Seg, ShareButton, useIncoming, useStepper, useUrlSync } from '../components/Stepper.jsx';
 import { Term } from '../components/Term.jsx';
@@ -52,6 +52,8 @@ function runs(p, N) {
   });
   return out;
 }
+
+const INITIAL = makeMap(4, [0, 2, 5, 7, 8, 10, 13, 15]);
 
 const ops = {
   next: s => { const G = solveMap(s.n, s.v).cover.length; return s.pos < G ? { ...s, pos: s.pos + 1 } : null; },
@@ -114,17 +116,14 @@ function MapSvg({ map, res, focus, onCycle }) {
 }
 
 export default function KMap({ active, incoming }) {
-  const [map, setMap] = useState(() => makeMap(4, [0, 2, 5, 7, 8, 10, 13, 15]));
+  const [map, setMap] = useState(INITIAL);
   const [hl, setHl] = useState(null);
   const [err, setErr] = useState('');
-  const [mText, setMText] = useState('');
+  const [mText, setMText] = useState(() => INITIAL.v.flatMap((x, i) => (x === 1 ? [i] : [])).join(', '));
   const [dText, setDText] = useState('');
   const res = useMemo(() => solveMap(map.n, map.v), [map.n, map.v]);
   const { n, v, pos } = map, cover = res.cover, G = cover.length, names = NAMES.slice(0, n);
   const focus = hl ?? (pos > 0 && pos < G ? pos - 1 : -1);
-
-  // The list boxes always show the current map.
-  useEffect(() => { setMText(res.ones.join(', ')); setDText(res.dcs.join(', ')); setErr(''); setHl(null); }, [res]);
 
   const stepper = useStepper({ state: map, setState: setMap, ops, active });
   useUrlSync(active, 'kmap', { n, m: res.ones.join(','), d: res.dcs.join(',') });
@@ -132,13 +131,19 @@ export default function KMap({ active, incoming }) {
     try {
       const nn = [2, 3, 4].includes(+p.get('n')) ? +p.get('n') : 4;
       const o = parseList(p.get('m') || '', nn), d = parseList(p.get('d') || '', nn).filter(x => !o.includes(x));
-      stepper.stop();
-      setMap(makeMap(nn, o, d));
+      setAll(nn, o, d);
     } catch (e) { setErr('That link has an invalid map: ' + e.message); }
   });
 
-  const setAll = (nn, o, d) => { stepper.stop(); setMap(makeMap(nn, o, d)); };
-  const cycle = m => { const nv = v.slice(); nv[m] = (nv[m] + 1) % 3; stepper.stop(); setMap({ n, v: nv, pos: solveMap(n, nv).cover.length }); };
+  // Every map change refreshes the list boxes and clears old errors, even if the map is unchanged.
+  function commit(next) {
+    const r = solveMap(next.n, next.v);
+    stepper.stop();
+    setMap(next);
+    setMText(r.ones.join(', ')); setDText(r.dcs.join(', ')); setErr(''); setHl(null);
+  }
+  function setAll(nn, o, d) { commit(makeMap(nn, o, d)); }
+  const cycle = m => { const nv = v.slice(); nv[m] = (nv[m] + 1) % 3; commit({ n, v: nv, pos: solveMap(n, nv).cover.length }); };
   const apply = () => {
     try {
       const o = parseList(mText, n), d = parseList(dText, n);

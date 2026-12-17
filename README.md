@@ -13,4 +13,4 @@ Interactive visualizations for Georgia Tech ECE 2020 (Digital System Design).
 
 The whole site is one self-contained `index.html` (no build step, no dependencies). To run it locally, open `index.html` in a browser.
 
-Made by a student as a study aid. It is not an official Georgia Tech course resource; the datapath, control tables and traffic-light example follow Harris & Harris, *Digital Design and Computer Architecture, RISC-V Edition*.
+Made by Shashank Ramireddy as a study aid. It is not an official Georgia Tech course resource; the datapath, control tables and traffic-light example follow Harris & Harris, *Digital Design and Computer Architecture, RISC-V Edition*.

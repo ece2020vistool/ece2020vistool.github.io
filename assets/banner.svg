@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="ECE 2020 Vis-Tool: interactive visualizations from logic gates to a RISC-V processor">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#003057"/>
+      <stop offset="1" stop-color="#001a33"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#B3A369"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="340" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="340" rx="18" fill="url(#grid)"/>
+
+  <g font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="64" y="64" width="84" height="40" rx="9" fill="#B3A369"/>
+    <text x="106" y="92" text-anchor="middle" font-size="22" font-weight="800" fill="#13212f">2020</text>
+    <text x="162" y="94" font-size="28" font-weight="700" fill="#ffffff">Vis-Tool</text>
+    <text x="64" y="166" font-size="44" font-weight="800" fill="#ffffff">Digital System Design,</text>
+    <text x="64" y="218" font-size="44" font-weight="800" fill="#ffffff">one step at a time.</text>
+    <rect x="64" y="238" width="110" height="5" rx="2.5" fill="#B3A369"/>
+    <text x="64" y="282" font-size="19" fill="#cfd9e4">Interactive K-maps, number systems, finite state machines</text>
+    <text x="64" y="308" font-size="19" fill="#cfd9e4">and the single-cycle RISC-V datapath for Georgia Tech ECE 2020.</text>
+  </g>
+
+  <!-- the course in four pictures: gates -> numbers -> state -> processor -->
+  <g transform="translate(700,52)" font-family="'Cascadia Mono', Consolas, 'Roboto Mono', monospace">
+    <!-- K-map -->
+    <g>
+      <rect x="0" y="0" width="236" height="110" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".14"/>
+      <g stroke="#dfe6ee" stroke-width="1.4" fill="none"><rect x="58" y="22" width="160" height="72"/><path d="M98 22v72M138 22v72M178 22v72M58 58h160"/></g>
+      <g fill="#dfe6ee" font-size="17" text-anchor="middle"><text x="78" y="46">1</text><text x="118" y="46">1</text><text x="158" y="46" fill-opacity=".4">0</text><text x="198" y="46" fill-opacity=".4">0</text><text x="78" y="83">1</text><text x="118" y="83">1</text><text x="158" y="83">1</text><text x="198" y="83" fill-opacity=".4">0</text></g>
+      <rect x="62" y="26" width="72" height="64" rx="13" fill="#2f7fd6" fill-opacity=".22" stroke="#5ea5ff" stroke-width="3"/>
+      <rect x="142" y="62" width="32" height="28" rx="9" fill="#e0533d" fill-opacity=".22" stroke="#ff7a63" stroke-width="3"/>
+      <text x="26" y="63" fill="#B3A369" font-size="20" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif">F</text>
+    </g>
+    <!-- bits -->
+    <g transform="translate(264,0)">
+      <rect x="0" y="0" width="236" height="110" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".14"/>
+      <g font-size="18" text-anchor="middle">
+        <rect x="22" y="24" width="30" height="40" rx="6" fill="#d6456f"/><text x="37" y="50" fill="#fff">1</text>
+        <rect x="58" y="24" width="30" height="40" rx="6" fill="#5ea5ff"/><text x="73" y="50" fill="#001a33">1</text>
+        <rect x="94" y="24" width="30" height="40" rx="6" fill="none" stroke="#dfe6ee"/><text x="109" y="50" fill="#dfe6ee">0</text>
+        <rect x="130" y="24" width="30" height="40" rx="6" fill="#5ea5ff"/><text x="145" y="50" fill="#001a33">1</text>
+        <g font-size="12" fill="#93a5b8"><text x="37" y="84">−8</text><text x="73" y="84">4</text><text x="109" y="84">2</text><text x="145" y="84">1</text></g>
+        <text x="200" y="54" fill="#ffffff" font-size="24" font-weight="700" font-family="'Segoe UI', Roboto, Arial, sans-serif">−3</text>
+      </g>
+    </g>
+    <!-- FSM -->
+    <g transform="translate(0,136)">
+      <rect x="0" y="0" width="236" height="110" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".14"/>
+      <g fill="none" stroke="#dfe6ee" stroke-width="2">
+        <path d="M86 46 Q118 22 150 46" marker-end="url(#ar)"/>
+        <path d="M150 66 Q118 90 86 66" marker-end="url(#ar)"/>
+        <path d="M44 40 C30 8 78 8 64 40"/>
+      </g>
+      <circle cx="58" cy="56" r="26" fill="#0c2236" stroke="#dfe6ee" stroke-width="2"/>
+      <circle cx="178" cy="56" r="26" fill="#B3A369" stroke="#ffffff" stroke-width="2.5"/>
+      <g font-family="'Segoe UI', Roboto, Arial, sans-serif" font-weight="700" font-size="17" text-anchor="middle"><text x="58" y="62" fill="#ffffff">S0</text><text x="178" y="62" fill="#13212f">S1</text></g>
+    </g>
+    <!-- datapath -->
+    <g transform="translate(264,136)" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="11" text-anchor="middle">
+      <rect x="0" y="0" width="236" height="110" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".14"/>
+      <g fill="none" stroke="#dfe6ee" stroke-width="1.5"><rect x="16" y="38" width="26" height="26"/><rect x="58" y="26" width="40" height="50"/><rect x="114" y="26" width="40" height="50"/><path d="M170 24 L200 38 L200 64 L170 78 L170 59 L177 51 L170 43 Z"/></g>
+      <g stroke-width="3.2" fill="none"><path d="M42 51H58" stroke="#5ea5ff"/><path d="M98 51H114" stroke="#b590ff"/><path d="M154 44H170M154 58H170" stroke="#ff9d4d"/><path d="M200 51H218V94H134V76" stroke="#ff7099"/></g>
+      <g fill="#dfe6ee"><text x="29" y="55">PC</text><text x="78" y="55">IMem</text><text x="134" y="55">Reg</text><text x="187" y="55">ALU</text></g>
+    </g>
+    <!-- flow arrows between panels -->
+    <g stroke="#B3A369" stroke-width="2" fill="none"><path d="M238 55H260" marker-end="url(#ar)"/><path d="M382 112 C382 124 118 120 118 134" marker-end="url(#ar)"/><path d="M238 191H260" marker-end="url(#ar)"/></g>
+  </g>
+</svg>

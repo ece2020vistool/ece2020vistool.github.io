@@ -9,7 +9,8 @@
 <p align="center">
   <img alt="Course: Georgia Tech ECE 2020" src="https://img.shields.io/badge/course-GT%20ECE%202020-003057?style=flat-square">
   <img alt="Textbook: Harris and Harris, RISC-V Edition" src="https://img.shields.io/badge/textbook-Harris%20%26%20Harris%2C%20RISC--V%20Ed.-B3A369?style=flat-square">
-  <img alt="One HTML file, no build step" src="https://img.shields.io/badge/one%20HTML%20file-no%20build%20step-1d63c6?style=flat-square">
+  <img alt="Built with React and Vite" src="https://img.shields.io/badge/built%20with-React%20%2B%20Vite-1d63c6?style=flat-square">
+  <a href="https://github.com/ece2020vistool/ece2020vistool.github.io/actions/workflows/deploy.yml"><img alt="Tests and deploy" src="https://github.com/ece2020vistool/ece2020vistool.github.io/actions/workflows/deploy.yml/badge.svg"></a>
   <img alt="Works on phones and laptops" src="https://img.shields.io/badge/works%20on-phones%20%2B%20laptops-08867a?style=flat-square">
 </p>
 
@@ -17,7 +18,7 @@
 
 Digital design is about things that **change**: a carry rippling across an adder, a state register ticking on each clock edge, data moving through a processor one stage at a time. Textbook figures and lecture slides have to freeze those moments. **ECE 2020 Vis-Tool** puts them back in motion, so you can click, predict and step through the core ideas of Georgia Tech's ECE 2020 at your own pace.
 
-It follows the course schedule, from Boolean algebra in week 1 to the single-cycle processor in week 13.
+It follows the course schedule, from Boolean algebra in week 1 to the single-cycle processor in week 13, and ends with a practice mode that checks your answers.
 
 | | Tool | Weeks | Core idea you can *see* |
 |:-:|---|:-:|---|
@@ -25,6 +26,7 @@ It follows the course schedule, from Boolean algebra in week 1 to the single-cyc
 | <img src="https://img.shields.io/badge/-%20-c42a59?style=flat-square" alt=""> | [**Number Systems**](#-number-systems-weeks-56) | 5–6 | One bit pattern, three meanings, and where overflow comes from |
 | <img src="https://img.shields.io/badge/-%20-B3A369?style=flat-square" alt=""> | [**FSM**](#-finite-state-machines-weeks-811) | 8–11 | How a state diagram becomes flip-flops, logic equations and a timing diagram |
 | <img src="https://img.shields.io/badge/-%20-cf600c?style=flat-square" alt=""> | [**Datapath**](#-single-cycle-risc-v-datapath-weeks-1213) | 12–13 | Which wires, units and control signals each RISC-V instruction uses |
+| <img src="https://img.shields.io/badge/-%20-1fa36b?style=flat-square" alt=""> | [**Practice**](#-practice-all-weeks) | all | Fresh questions on every topic, checked instantly, each linked to the tool that explains it |
 
 <p align="center"><img src="assets/home.jpg" alt="The Vis-Tool home page with a card for each of the four tools" width="88%"></p>
 
@@ -83,6 +85,25 @@ It follows the course schedule, from Boolean algebra in week 1 to the single-cyc
 > [!TIP]
 > **Try this:** compare *beq taken* and *beq not taken*. Only one control signal changes. Find it before you look at the table.
 
+## 🟩 Practice (all weeks)
+
+<img src="assets/practice.jpg" alt="A K-map practice question answered correctly, with the minimal answer and a link to the K-Map tool" width="100%">
+
+- Questions are **generated fresh every time** and checked with the same code that runs the visualizers, so there is no fixed answer key to memorize.
+- **K-maps:** write a minimal sum of products (`A'B + CD'`). The checker tells you the first minterm you got wrong, or whether your answer is correct but not minimal.
+- **Number systems:** decimal ↔ two's complement, reading a pattern as unsigned / two's complement / sign-magnitude, and 8-bit add or subtract with signed overflow.
+- **FSMs:** trace states or outputs through an input sequence, with feedback on the first wrong clock edge.
+- **Datapath:** fill in the main decoder signals, encode an instruction to hex, or decode machine code back to assembly.
+- After each answer you get the worked solution and a link that opens the same problem in the matching tool. Progress and streaks are kept in your browser only.
+
+## 🔗 Shareable links
+
+Every page keeps its setup in the address bar, and each has a **Copy link** button. A link opens the tool exactly as you left it: a K-map's minterms, a bit pattern, an FSM with its input sequence, a RISC-V program, or one specific practice question. For example:
+
+- [`#kmap?n=4&m=0,2,8,10`](https://ece2020vistool.github.io/#kmap?n=4&m=0,2,8,10): the four-corners K-map
+- [`#numbers?v=add&w=8&a=100&b=60&op=add`](https://ece2020vistool.github.io/#numbers?v=add&w=8&a=100&b=60&op=add): signed overflow in 100 + 60
+- [`#datapath?i=beq taken`](https://ece2020vistool.github.io/#datapath?i=beq%20taken): a taken branch, stage by stage
+
 ---
 
 ## How to study with it
@@ -96,7 +117,8 @@ Keyboard: **←** and **→** step on every tool page.
 ## Accuracy and sources
 
 - The datapath, control tables, instruction encodings and traffic-light controller follow **Harris & Harris, *Digital Design and Computer Architecture, RISC-V Edition*** (Chapters 3 and 7).
-- The K-map tool finds a true minimum cover (Quine–McCluskey plus exact search). It was checked against all 256 three-variable functions and thousands of random four-variable maps with don't cares.
+- The K-map tool finds a true minimum cover (Quine–McCluskey plus exact search). An automated test compares it with brute force on all 256 three-variable functions and checks hundreds of random four-variable maps with don't cares.
+- Automated tests also cover the adder (every 4-bit add and subtract), the FSM traces and equations, instruction encodings, the example programs, and 2,000 generated practice questions. They run on every change before the site deploys.
 - Deliberate simplifications, stated on the site: `la` assembles to a single `addi` because data starts at address 1024 (a full assembler uses `auipc` + `addi`), and the ALU implements only the operations this instruction set needs.
 
 > [!NOTE]
@@ -104,7 +126,30 @@ Keyboard: **←** and **→** step on every tool page.
 
 ## Run it locally
 
-The whole site is a single self-contained [`index.html`](index.html), with no build step and no dependencies. Download it and open it in any modern browser.
+The site is a [React](https://react.dev) app built with [Vite](https://vite.dev). You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+npm install
+npm run dev     # open the local address it prints
+npm test        # run the automated checks
+npm run build   # production build in dist/
+```
+
+Pushing to `main` runs the tests and deploys to GitHub Pages automatically.
+
+<details>
+<summary><b>Project layout</b></summary>
+
+```
+src/
+  lib/          pure logic shared by tools and practice: minimizer, number systems, FSMs, RISC-V assembler and executor
+  components/   step/play controller, bottom bar, copy-link button, Boolean term rendering
+  tools/        one component per visualizer (KMap, Numbers, Fsm, Datapath)
+  practice/     question generators, answer checkers and the Practice page
+tests/          Vitest unit tests
+```
+
+</details>
 
 ---
 

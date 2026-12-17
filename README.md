@@ -104,6 +104,8 @@ Every page keeps its setup in the address bar, and each has a **Copy link** butt
 - [`#numbers?v=add&w=8&a=100&b=60&op=add`](https://ece2020vistool.github.io/#numbers?v=add&w=8&a=100&b=60&op=add): signed overflow in 100 + 60
 - [`#datapath?i=beq taken`](https://ece2020vistool.github.io/#datapath?i=beq%20taken): a taken branch, stage by stage
 
+The browser's Back and Forward buttons move between pages without losing your place, and a broken or mistyped link falls back to the default setup instead of breaking the page.
+
 ---
 
 ## How to study with it
@@ -119,10 +121,29 @@ Keyboard: **←** and **→** step on every tool page.
 - The datapath, control tables, instruction encodings and traffic-light controller follow **Harris & Harris, *Digital Design and Computer Architecture, RISC-V Edition*** (Chapters 3 and 7).
 - The K-map tool finds a true minimum cover (Quine–McCluskey plus exact search). An automated test compares it with brute force on all 256 three-variable functions and checks hundreds of random four-variable maps with don't cares.
 - Automated tests also cover the adder (every 4-bit add and subtract), the FSM traces and equations, instruction encodings, the example programs, and 2,000 generated practice questions. They run on every change before the site deploys.
+- Before release, an independent review compared every tool with the textbook and with the earlier version of the site, and checked 30,000 generated practice questions against their own answer checkers. No content errors were found; the behaviour bugs it found are listed in the changelog below.
 - Deliberate simplifications, stated on the site: `la` assembles to a single `addi` because data starts at address 1024 (a full assembler uses `auipc` + `addi`), and the ALU implements only the operations this instruction set needs.
 
 > [!NOTE]
 > This is a student-made study aid, **not an official Georgia Tech course resource**. If you spot an error, please [open an issue](https://github.com/ece2020vistool/ece2020vistool.github.io/issues).
+
+## 📝 Changelog
+
+**December 2026: final review fixes**
+- 🔙 **Back button:** going back to a tool no longer resets it, and a practice question can no longer be scored twice by revisiting it.
+- 🛡️ **Broken links:** an unusual or damaged link now falls back to the default or explains what's wrong, instead of showing a blank page. If something unexpected does go wrong, only that tool shows an error with a reload button; the rest of the site keeps working.
+- ⏯️ **Datapath:** pausing right after Play no longer makes the next **Next stage** click do nothing.
+- 🔁 **FSM:** an empty input sequence is kept when you share the link.
+- 🧹 **K-map:** old error messages and list text clear whenever you change the map.
+
+**December 2026: React version**
+- Rebuilt with React and Vite, with the same interface.
+- New **Practice** page with generated questions on every topic.
+- **Shareable links** for every tool setup and practice question.
+- Automated tests run before every deploy.
+
+**December 2026: first release**
+- K-map, Number Systems, FSM and RISC-V datapath visualizers, checked against Harris & Harris.
 
 ## Run it locally
 
@@ -143,7 +164,7 @@ Pushing to `main` runs the tests and deploys to GitHub Pages automatically.
 ```
 src/
   lib/          pure logic shared by tools and practice: minimizer, number systems, FSMs, RISC-V assembler and executor
-  components/   step/play controller, bottom bar, copy-link button, Boolean term rendering
+  components/   step/play controller, bottom bar, copy-link button, Boolean term rendering, error boundary
   tools/        one component per visualizer (KMap, Numbers, Fsm, Datapath)
   practice/     question generators, answer checkers and the Practice page
 tests/          Vitest unit tests

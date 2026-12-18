@@ -1,4 +1,5 @@
-// Finite state machine definitions. The traffic light follows Harris & Harris, Ch. 3.
+// Finite state machine definitions. The traffic light follows Harris & Harris, Ch. 3, and keeps its
+// state-bit names (S, S′) as the lecture slides do; the others use the lectures' Q and Q⁺.
 import { minimize } from './logic.js';
 
 export const lightColor = (a, b) => ['green', 'yellow', 'red', '?'][a * 2 + b];
@@ -27,7 +28,7 @@ export const MACHINES = {
     about: 'Mealy machine for the same pattern: Z depends on the state and the current input, so it needs one fewer state and rises during the cycle the final 1 arrives, a cycle earlier than the Moore version.',
   },
   traffic: {
-    name: 'Traffic light (Moore)', type: 'Moore', ins: ['TA', 'TB'], outs: ['LA1', 'LA0', 'LB1', 'LB0'], seq: '10 10 00 01 01 00 10 10',
+    name: 'Traffic light (Moore)', type: 'Moore', sv: 'S', ins: ['TA', 'TB'], outs: ['LA1', 'LA0', 'LB1', 'LB0'], seq: '10 10 00 01 01 00 10 10',
     st: [
       { n: 'S0', o: [0, 0, 1, 0], d: 'A green, B red', x: 110, y: 100 },
       { n: 'S1', o: [0, 1, 1, 0], d: 'A yellow, B red', x: 350, y: 100 },
@@ -51,6 +52,9 @@ export const MACHINES = {
   },
 };
 
+/** State-variable letter and the mark for its next value. */
+export const stateVar = F => F.sv ?? 'Q';
+export const nextMark = F => (stateVar(F) === 'Q' ? '⁺' : '′');
 export const stateBits = F => Math.max(1, Math.ceil(Math.log2(F.st.length)));
 export const output = (F, s, i) => (F.type === 'Mealy' ? F.mo(s, i) : F.st[s].o);
 export const toBits = (v, n) => [...Array(n)].map((_, j) => (v >> (n - 1 - j)) & 1);
@@ -88,7 +92,7 @@ export function transitionRows(F) {
 /** Minimized next-state and output equations; unused state codes are don't cares. */
 export function equations(F) {
   const k = stateBits(F), ni = F.ins.length, n = k + ni, N = F.st.length, mealy = F.type === 'Mealy';
-  const stateVars = k === 1 ? ['S0'] : ['S1', 'S0'];
+  const q = stateVar(F), stateVars = k === 1 ? [q + '0'] : [q + '1', q + '0'];
   const vars = [...stateVars, ...F.ins];
   const next = [];
   for (let j = 0; j < k; j++) {

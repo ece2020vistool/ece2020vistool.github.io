@@ -2,7 +2,7 @@
 import { bin, fmt, hex8, SIG_WIDTH } from '../lib/riscv.js';
 
 const is = (...ts) => x => (ts.includes(x.t) ? 1 : 0);
-export const usesRs1 = is('R', 'I', 'L', 'S', 'B'), usesRs2 = is('R', 'S', 'B');
+export const usesRs1 = is('R', 'I', 'L', 'S', 'B', 'K'), usesRs2 = is('R', 'S', 'B');
 export const writesReg = x => (x.c.RegWrite ? 1 : 0);
 export const usesMem = is('L', 'S');
 const TGT = is('B', 'J'), IMM = x => (x.t !== 'R' ? 1 : 0), one = () => 1;
@@ -40,7 +40,7 @@ const TAGS = [
 ];
 const CTAGS = [['PCSrc', 52, 202], ['RegWrite', 445, 188], ['ImmSrc', 435, 375], ['ALUSrc', 590, 318], ['ALUControl', 682, 318], ['MemWrite', 845, 192], ['ResultSrc', 998, 166]];
 
-function wireState(w, x, stage) {
+export function wireState(w, x, stage) {
   if (!x) return 'off';
   const s = w.f(x);
   if (!s) return 'off';
@@ -49,7 +49,7 @@ function wireState(w, x, stage) {
   return (s === 2 ? 'alt' : 'on') + (stage < 5 && i === stage ? ' cur' : '');
 }
 
-function Wire({ w, cls }) {
+export function Wire({ w, cls }) {
   const pts = w.p.slice();
   let arrow = null;
   if (w.e !== 0) {

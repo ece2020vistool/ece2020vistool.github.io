@@ -18,14 +18,14 @@
 
 Digital design is about things that **change**: a carry rippling across an adder, a state register ticking on each clock edge, data moving through a processor one stage at a time. Textbook figures and lecture slides have to freeze those moments. **ECE 2020 Vis-Tool** puts them back in motion, so you can click, predict and step through the core ideas of Georgia Tech's ECE 2020 at your own pace.
 
-It follows the course schedule, from Boolean algebra in week 1 to the single-cycle processor in week 13, and ends with a practice mode that checks your answers.
+It follows the course schedule, from Boolean algebra in week 1 to the single-cycle processor in weeks 13–14, and ends with a practice mode that checks your answers.
 
 | | Tool | Weeks | Core idea you can *see* |
 |:-:|---|:-:|---|
 | <img src="https://img.shields.io/badge/-%20-2f7fd6?style=flat-square" alt=""> | [**K-Map**](#-k-map--boolean-logic-weeks-14) | 1–4 | Why adjacent 1s merge, and which variables drop out |
 | <img src="https://img.shields.io/badge/-%20-c42a59?style=flat-square" alt=""> | [**Number Systems**](#-number-systems-weeks-56) | 5–6 | One bit pattern, three meanings, and where overflow comes from |
 | <img src="https://img.shields.io/badge/-%20-B3A369?style=flat-square" alt=""> | [**FSM**](#-finite-state-machines-weeks-811) | 8–11 | How a state diagram becomes flip-flops, logic equations and a timing diagram |
-| <img src="https://img.shields.io/badge/-%20-cf600c?style=flat-square" alt=""> | [**Datapath**](#-single-cycle-risc-v-datapath-weeks-1213) | 12–13 | Which wires, units and control signals each RISC-V instruction uses |
+| <img src="https://img.shields.io/badge/-%20-cf600c?style=flat-square" alt=""> | [**Datapath**](#-single-cycle-risc-v-datapath-weeks-1214) | 12–14 | Which wires, units and control signals each RISC-V instruction uses |
 | <img src="https://img.shields.io/badge/-%20-1fa36b?style=flat-square" alt=""> | [**Practice**](#-practice-all-weeks) | all | Fresh questions on every topic, checked instantly, each linked to the tool that explains it |
 
 <p align="center"><img src="assets/home.jpg" alt="The Vis-Tool home page with a card for each of the four tools" width="88%"></p>
@@ -65,7 +65,7 @@ It follows the course schedule, from Boolean algebra in week 1 to the single-cyc
 > [!TIP]
 > **Try this:** run the same input sequence through the Moore and Mealy detectors and compare their timing diagrams. Which output rises first, and why?
 
-## 🟧 Single-cycle RISC-V datapath (weeks 12–13)
+## 🟧 Single-cycle RISC-V datapath (weeks 12–14)
 
 <img src="assets/datapath.jpg" alt="The single-cycle datapath executing lw x6, 0(x7), with active wires coloured by stage" width="100%">
 
@@ -77,10 +77,10 @@ It follows the course schedule, from Boolean algebra in week 1 to the single-cyc
   <img alt="Write back" src="https://img.shields.io/badge/Write%20back-c42a59?style=flat-square">
 </p>
 
-- The processor from Harris & Harris, Section 7.3, with exactly the textbook's instruction set: `lw` `sw` `add` `sub` `and` `or` `slt` `addi` `andi` `ori` `slti` `beq` `jal`.
+- Two views of the same processor. **Lecture slides** (the default) follows the Week 13–14 drawing, with its signals `alu_ctrl` `alu_src` `reg_write` `wr_src` `st_en` `mem_rw` `mem_en` `pc_src`. **Textbook** shows the Harris & Harris Section 7.3 version with its main and ALU decoder tables.
 - Step any instruction through **Fetch → Decode → Execute → Memory → Write back**. Wires light up in the colour of the stage that uses them, with the values they carry.
-- See the **bit fields** of the encoding, the **RTL** with real numbers filled in, every **control signal** with its meaning, and the matching rows of the **main decoder** and **ALU decoder** tables.
-- **Program mode** assembles your own code (with `li`, `la`, `mv`, `j` and other pseudo-instructions) and runs it cycle by cycle beside the registers and data memory.
+- See the **bit fields** of the encoding, the **RTL** with real numbers filled in, and every **control signal** with its meaning.
+- **Program mode** assembles your own code and runs it cycle by cycle beside the registers and data memory. It supports `lw` `sw`, `add` `sub` `and` `or` `xor` `slt` `sll` `srl` `sra` and their immediate forms, `beq` `bne` `blt` `bge`, `jal` `jalr`, common pseudo-instructions (`li` `la` `mv` `not` `j` `ret` …), and `.text` `.data` `.section` `.word` `.end`.
 
 > [!TIP]
 > **Try this:** compare *beq taken* and *beq not taken*. Only one control signal changes. Find it before you look at the table.
@@ -93,7 +93,7 @@ It follows the course schedule, from Boolean algebra in week 1 to the single-cyc
 - **K-maps:** write a minimal sum of products (`A'B + CD'`). The checker tells you the first minterm you got wrong, or whether your answer is correct but not minimal.
 - **Number systems:** decimal ↔ two's complement, reading a pattern as unsigned / two's complement / sign-magnitude, and 8-bit add or subtract with signed overflow.
 - **FSMs:** trace states or outputs through an input sequence, with feedback on the first wrong clock edge.
-- **Datapath:** fill in the main decoder signals, encode an instruction to hex, or decode machine code back to assembly.
+- **Datapath:** fill in the lecture datapath's control signals, encode an instruction to hex, or decode machine code back to assembly.
 - After each answer you get the worked solution and a link that opens the same problem in the matching tool. Progress and streaks are kept in your browser only.
 
 ## 🔗 Shareable links
@@ -118,16 +118,23 @@ Keyboard: **←** and **→** step on every tool page.
 
 ## Accuracy and sources
 
-- The datapath, control tables, instruction encodings and traffic-light controller follow **Harris & Harris, *Digital Design and Computer Architecture, RISC-V Edition*** (Chapters 3 and 7).
+- The default datapath drawing, its control signals and mux numbering follow the **ECE 2020 lecture slides** (Weeks 13–14). The `add` and `lw` signal values are the ones worked in lecture; the other rows are derived from the same drawing. That drawing has no path for writing PC + 4 to `rd` (`jal`, `jalr`) and doesn't show how a branch comparison reaches the decoder, and the site says so.
+- The textbook datapath view, its decoder tables, instruction encodings and the traffic-light controller follow **Harris & Harris, *Digital Design and Computer Architecture, RISC-V Edition*** (Chapters 3 and 7).
 - The K-map tool finds a true minimum cover (Quine–McCluskey plus exact search). An automated test compares it with brute force on all 256 three-variable functions and checks hundreds of random four-variable maps with don't cares.
 - Automated tests also cover the adder (every 4-bit add and subtract), the FSM traces and equations, instruction encodings, the example programs, and 2,000 generated practice questions. They run on every change before the site deploys.
-- Before release, an independent review compared every tool with the textbook and with the earlier version of the site, and checked 30,000 generated practice questions against their own answer checkers. No content errors were found; the behaviour bugs it found are listed in the changelog below.
-- Deliberate simplifications, stated on the site: `la` assembles to a single `addi` because data starts at address 1024 (a full assembler uses `auipc` + `addi`), and the ALU implements only the operations this instruction set needs.
+- Deliberate simplifications, stated on the site: `la` assembles to a single `addi` because data starts at address 1024 (a full assembler uses `auipc` + `addi`).
 
 > [!NOTE]
 > This is a student-made study aid, **not an official Georgia Tech course resource**. If you spot an error, please [open an issue](https://github.com/ece2020vistool/ece2020vistool.github.io/issues).
 
 ## 📝 Changelog
+
+**December 2026: matched to the lecture slides**
+- 🟧 **Datapath:** the default view is now the datapath drawn in lecture. Earlier versions showed only the textbook's processor, whose signal names and layout differ. The textbook view is still there as an option.
+- 🧮 **Instructions:** programs from the lecture slides now run, including `bne`, `blt`, `xori`, shifts, `.section .data` and `.end`.
+- 🟩 **Practice:** control-signal questions use the lecture's signals.
+- 🟨 **FSM:** the sequence detectors and the counter use Q and Q⁺ for state bits, as in lecture.
+- ✅ **Recheck:** about 18,000 answers (K-map covers, adder results, FSM traces, RISC-V encodings and execution) were compared with a separately written program, with no mismatches.
 
 **December 2026: final review fixes**
 - 🔙 **Back button:** going back to a tool no longer resets it, and a practice question can no longer be scored twice by revisiting it.

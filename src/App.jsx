@@ -44,6 +44,6 @@ export default function App() {
       <Guard route="datapath" active={route === 'datapath'}><Datapath active={route === 'datapath'} incoming={inc('datapath')} /></Guard>
       <Guard route="practice" active={route === 'practice'}><Practice active={route === 'practice'} incoming={inc('practice')} /></Guard>
     </main>
-    <footer>Made by <b>Shashank Ramireddy</b> as a study aid for ECE 2020; not an official Georgia Tech resource. Datapath, control tables and the traffic-light FSM follow Harris &amp; Harris, <i>Digital Design and Computer Architecture, RISC-V Edition</i>. Keys: ← and → step on any tool page. <a href="https://github.com/ece2020vistool/ece2020vistool.github.io">Source on GitHub</a>.</footer>
+    <footer>Made by <b>Shashank Ramireddy</b> as a study aid for ECE 2020; not an official Georgia Tech resource. The default datapath follows the course lecture slides; the textbook view and traffic-light FSM follow Harris &amp; Harris, <i>Digital Design and Computer Architecture, RISC-V Edition</i>. Keys: ← and → step on any tool page. <a href="https://github.com/ece2020vistool/ece2020vistool.github.io">Source on GitHub</a>.</footer>
   </>;
 }

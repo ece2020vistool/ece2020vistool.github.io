@@ -11,7 +11,7 @@ function solve(q) {
   else if (q.kind === 'read') a.d = q.solution[0].code.split(' = ')[1].replace('−', '-');
   else if (q.kind === 'add') { a.s = q.solution[0].code.split('\n')[2].slice(2, 10); a.v = /differ/.test(q.solution[2].p) ? '1' : '0'; }
   else if (q.topic === 'fsm') a.t = q.solution[1].p.replace('Answer: ', '');
-  else if (q.kind === 'control') q.solution[0].table.rows.forEach(([k, v]) => (a[k] = v.includes('x') ? 'x' : v));
+  else if (q.kind === 'control') q.solution[0].table.rows.forEach(([k, v]) => (a[k] = v === 'X' ? 'x' : v));
   else if (q.kind === 'encode') a.h = q.solution[0].code;
   else if (q.kind === 'decode') a.i = q.solution[0].code;
   return a;

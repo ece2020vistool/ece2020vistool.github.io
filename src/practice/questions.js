@@ -3,7 +3,7 @@
 import { minimize, literals, termLiterals, fmtN } from '../lib/logic.js';
 import { bitString, readings, rippleAdd, signed } from '../lib/numbers.js';
 import { MACHINES, output, transitionRows } from '../lib/fsm.js';
-import { assemble, bin, control, decode, FIELDS, hex8, MAIN_KEYS, MAIN_WIDTHS, SIG_TEXT } from '../lib/riscv.js';
+import { assemble, bin, CLASS_KEYS, CLASS_TEXT, classSignals, decode, FIELDS, hex8 } from '../lib/riscv.js';
 import { parseSop, evalSop } from './expr.js';
 import { b64encode } from '../lib/share.js';
 
@@ -228,30 +228,37 @@ function randomInstr(r, types) {
 const wordOf = text => assemble(text).prog[0].word;
 function fieldBreakdown(w) {
   const d = decode(w), bits = bin(w, 32);
-  return FIELDS[{ L: 'I' }[d.t] || d.t].map(([nm, hi, lo]) => `${nm} = ${bits.slice(31 - hi, 32 - lo)}`).join('  ');
+  return FIELDS[d.fmt].map(([nm, hi, lo]) => `${nm} = ${bits.slice(31 - hi, 32 - lo)}`).join('  ');
 }
-const OPTS = width => [['', '–'], ...(width === 1 ? ['0', '1'] : ['00', '01', '10', '11']).map(v => [v, v]), ['x', 'x']];
+const CHOICES = { alu_ctrl: ['add', 'sub', 'and', 'or', 'slt'], pc_src: ['0', '1', '2'] };
+const OPTS = k => [['', '–'], ...(CHOICES[k] ?? ['0', '1']).map(v => [v, v]), ['x', 'X']];
 
 function dpQuestion(r, seed) {
   const kind = pick(r, ['control', 'control', 'encode', 'decode']);
   if (kind === 'control') {
-    const text = randomInstr(r, ['R', 'I', 'L', 'S', 'B', 'J']), w = wordOf(text), d = decode(w), c = control(d);
+    // jal is left out: the lecture drawing has no path that writes PC + 4 to rd.
+    const text = randomInstr(r, ['R', 'I', 'L', 'S', 'B']), d = decode(wordOf(text)), br = d.t === 'B';
+    const taken = br && (r() < 0.5 || d.rs1 === d.rs2), c = classSignals(d, taken);
+    // With data memory disabled, R/W doesn't matter (lecture writes 0).
+    const free = k => c[k] == null || (k === 'mem_rw' && !c.mem_en);
+    // Registers start at 0, so a branch that should not be taken needs rs1 and rs2 made different first.
+    const code = br && !taken ? `addi x${d.rs1 || d.rs2}, x0, 1\n${text}` : text;
     return {
-      topic: 'dp', kind, seed, title: 'Main decoder signals',
-      prompt: [{ p: 'Fill in the main decoder outputs for this instruction on the single-cycle processor. Use x for a don’t care.' }, { code: text }],
-      fields: MAIN_KEYS.map((k, i) => ({ id: k, label: k, type: 'select', options: OPTS(MAIN_WIDTHS[i]) })),
+      topic: 'dp', kind, seed, title: 'Control signals',
+      prompt: [{ p: `Fill in the control signals for this instruction on the lecture datapath. Use X for a don’t care.${br ? ` The branch is ${taken ? '' : 'not '}taken, and the ALU compares by subtracting.` : ''}` }, { code: text }],
+      fields: CLASS_KEYS.map(k => ({ id: k, label: k, type: 'select', options: OPTS(k) })),
       check(a) {
         const f = {}, wrong = [];
-        MAIN_KEYS.forEach((k, i) => {
-          const want = c[k], got = a[k] || '';
-          f[k] = want == null ? got !== '' : got === bin(want, MAIN_WIDTHS[i]);
+        CLASS_KEYS.forEach(k => {
+          const got = a[k] || '';
+          f[k] = free(k) ? got !== '' : got === String(c[k]);
           if (!f[k]) wrong.push(k);
         });
-        if (!wrong.length) return ok(`Correct: every signal matches the ${d.mn} row.`, f);
-        return no(`Check ${wrong.join(', ')}. ${MAIN_KEYS.filter(k => c[k] == null).length ? 'Don’t-care signals accept any value.' : ''}`, f);
+        if (!wrong.length) return ok(`Correct: every signal is right for ${d.mn}.`, f);
+        return no(`Check ${wrong.join(', ')}.`, f);
       },
-      solution: [{ table: { head: ['Signal', 'Value', 'Meaning'], rows: MAIN_KEYS.map((k, i) => [k, bin(c[k], MAIN_WIDTHS[i]), SIG_TEXT[k](c[k])]) } }],
-      link: { route: 'datapath', params: { code: b64encode(text) }, text: 'Watch it in the Datapath tool' },
+      solution: [{ table: { head: ['Signal', 'Value', 'Meaning'], rows: CLASS_KEYS.map(k => [k, c[k] == null ? 'X' : String(c[k]), k === 'mem_rw' && !c.mem_en ? 'doesn’t matter, memory is off' : CLASS_TEXT[k](c[k])]) } }],
+      link: { route: 'datapath', params: { code: b64encode(code) }, text: 'Watch it in the Datapath tool' },
     };
   }
   if (kind === 'encode') {

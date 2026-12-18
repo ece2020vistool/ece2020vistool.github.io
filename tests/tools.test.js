@@ -89,7 +89,7 @@ describe('RISC-V datapath', () => {
   });
   it('reports assembly errors by line', () => {
     expect(() => assemble('addi x5, x0, 5000')).toThrow(/Line 1: immediate 5000 is out of range/);
-    expect(() => assemble('mul x1, x2, x3')).toThrow(/isn't part of this single-cycle datapath/);
+    expect(() => assemble('mul x1, x2, x3')).toThrow(/isn't one of the instructions this tool supports/);
   });
   it('steps through stages and back', () => {
     let s = initial();

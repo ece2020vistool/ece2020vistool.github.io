@@ -2,7 +2,7 @@
 // -1 = "about to show Fetch" when Play starts from the whole-cycle view.
 import { assemble, commit, DEMOS, disasm, execute, isDone, PROGRAMS } from '../lib/riscv.js';
 
-export const initial = () => demo({ mode: 'demo', demo: 'add', preset: 'tour', src: PROGRAMS.tour.code, stage: 0 }, 'add');
+export const initial = () => demo({ view: 'class', mode: 'demo', demo: 'add', preset: 'tour', src: PROGRAMS.tour.code, stage: 0 }, 'add');
 
 export function load(s, src, setupCount) {
   let A;

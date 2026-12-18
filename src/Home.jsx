@@ -47,7 +47,7 @@ export default function Home({ active }) {
               <text x="200" y="65" fill="#13212f">S1</text><text x="130" y="30" fontSize="12" fontWeight="500">X</text><text x="130" y="100" fontSize="12" fontWeight="500">X̅</text></g></svg>}>
           Clock Moore and Mealy machines through their state diagram, transition table, next-state logic and timing diagram.
         </Card>
-        <Card href="#datapath" weeks="Weeks 12–13" title="RISC-V datapath" art={
+        <Card href="#datapath" weeks="Weeks 12–14" title="RISC-V datapath" art={
           <svg viewBox="0 0 260 120" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6">
             <rect x="16" y="45" width="26" height="26" /><rect x="62" y="32" width="46" height="52" /><rect x="128" y="32" width="46" height="52" />
             <path d="M194 30 L226 44 L226 72 L194 86 L194 66 L202 58 L194 50 Z" /></g>
@@ -55,7 +55,7 @@ export default function Home({ active }) {
               <path d="M226 58H248V104H120V76" stroke="#c42a59" /></g>
             <g fontFamily={sans} fontSize="10" textAnchor="middle" fill="currentColor"><text x="29" y="62">PC</text><text x="85" y="62">IMem</text>
               <text x="151" y="62">Reg</text><text x="212" y="62">ALU</text></g></svg>}>
-          Step lw, sw, R-type, addi, beq and jal through the single-cycle processor and see every control signal.
+          Step instructions through the datapath from lecture, see every control signal, and run your own assembly programs.
         </Card>
         <Card href="#practice" weeks="All weeks" title="Practice" art={
           <svg viewBox="0 0 260 120" aria-hidden="true">

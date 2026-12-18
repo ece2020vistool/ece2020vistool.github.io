@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { covers, termPlain } from '../lib/logic.js';
-import { MACHINES, equations, output, parseSeq, stateBits, toBits, transitionRows } from '../lib/fsm.js';
+import { MACHINES, equations, nextMark, output, parseSeq, stateBits, stateVar, toBits, transitionRows } from '../lib/fsm.js';
 import { Bar, Seg, ShareButton, useIncoming, useStepper, useUrlSync } from '../components/Stepper.jsx';
 import { Sop, VarName } from '../components/Term.jsx';
 
@@ -113,12 +113,12 @@ function Hardware({ F, fs }) {
       <text className="s" x="8" y="54">inputs</text><text className="t" x="8" y="74" style={mono}>{iv}</text>
       <path className="bus" d="M100 80H128" /><polygon points="132,80 122,75 122,85" />
       <rect x="132" y="40" width="150" height="80" rx="8" /><text className="t" x="207" y="76" textAnchor="middle">Next-state logic</text><text className="s" x="207" y="96" textAnchor="middle">combinational</text>
-      <path className="bus" d="M282 80H344" /><polygon points="348,80 338,75 338,85" />{tag(315, 70, 'S′=' + toBits(ns, k).join(''))}
+      <path className="bus" d="M282 80H344" /><polygon points="348,80 338,75 338,85" />{tag(315, 70, stateVar(F) + nextMark(F) + '=' + toBits(ns, k).join(''))}
       <g key={fs.hist.length} className={'reg' + (fs.flash ? ' flash' : '')}><rect x="348" y="44" width="110" height="72" rx="6" /></g>
       <text className="t" x="403" y="76" textAnchor="middle">State register</text><text className="s" x="403" y="96" textAnchor="middle">{k} D flip-flop{k > 1 ? 's' : ''}</text>
       <path d="M392 116 L403 106 L414 116" fill="none" stroke="currentColor" strokeWidth="1.4" /><text className="s" x="403" y="136" textAnchor="middle">CLK ↑</text>
       <text className="s" x="403" y="36" textAnchor="middle">reset → S0</text>
-      <path className="bus" d="M458 80H532" /><polygon points="536,80 526,75 526,85" />{tag(496, 70, 'S=' + toBits(fs.s, k).join('') + ' (' + F.st[fs.s].n + ')')}
+      <path className="bus" d="M458 80H532" /><polygon points="536,80 526,75 526,85" />{tag(496, 70, stateVar(F) + '=' + toBits(fs.s, k).join('') + ' (' + F.st[fs.s].n + ')')}
       <path className="bus" d="M486 80V160H207V124" /><polygon points="207,120 202,130 212,130" />
       {mealy && <><path className="bus" d="M114 80V16H606V36" /><polygon points="606,40 601,30 611,30" /></>}
       <rect x="536" y="40" width="140" height="80" rx="8" /><text className="t" x="606" y="76" textAnchor="middle">Output logic</text>
@@ -196,7 +196,7 @@ function Tables({ F, fs }) {
     </div>
     <div className="card"><h2>Encoding and logic equations</h2>
       <p className="sub">Binary encoding: {F.st.map((s, i) => `${s.n} = ${toBits(i, k).join('')}`).join(', ')}{eq.unused ? ". Unused codes are treated as don't cares." : '.'}</p>
-      {eq.next.map(e => <div key={'n' + e.bit} className="eq">S′<sub>{e.bit}</sub> = <Sop cover={e.cover} names={e.vars} /></div>)}
+      {eq.next.map(e => <div key={'n' + e.bit} className="eq">{stateVar(F)}{nextMark(F)}<sub>{e.bit}</sub> = <Sop cover={e.cover} names={e.vars} /></div>)}
       {eq.outs.map(e => <div key={'o' + e.name} className="eq"><VarName name={e.name} /> = <Sop cover={e.cover} names={e.vars} /></div>)}
       <p className="note">Found with the same K-map minimizer as the K-Map tool, over {eq.vars.map((v, i) => <Fragment key={v}>{i > 0 && ', '}<VarName name={v} /></Fragment>)}.</p>
     </div>
